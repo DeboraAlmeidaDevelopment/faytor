@@ -83,9 +83,9 @@ export const renderPage = async (route) => {
     'Ferramenta online gratuita do Faytor.'
   ];
   const canonical = `${siteOrigin}${route === 'home' ? '/' : `/${route}/`}`;
-  // Em rotas com barra final, os assets relativos seriam buscados dentro da
-  // pasta da rota. A base mantém CSS, JS e views apontando para a raiz do site.
-  const fileWithBase = route === 'home' ? file : file.replace('<head>', '<head><base href="/">');
+  // A navegação SPA altera a URL com pushState (inclusive partindo da home).
+  // A base mantém CSS, JS, imagens e views apontando para a raiz do site.
+  const fileWithBase = file.replace('<head>', '<head><base href="/">');
   const html = fileWithBase
     .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
     .replace(/(<meta name="description" content=")[^"]*(">)/, `$1${description}$2`)

@@ -884,12 +884,12 @@ document.addEventListener('alpine:init', () => {
       const copyPassword = async () => {
         if (!output.value || !navigator.clipboard) return;
         await navigator.clipboard.writeText(output.value);
-        fieldCopyButton.classList.remove('bg-primary', 'hover:bg-blue-700');
-        fieldCopyButton.classList.add('bg-emerald-500');
+        fieldCopyButton.classList.remove('bg-primary', 'hover:bg-blue-700', 'border-primary');
+        fieldCopyButton.classList.add('bg-emerald-500', 'border-emerald-500');
         document.getElementById('password-copy-label').textContent = 'Copiado!';
         window.setTimeout(() => {
-          fieldCopyButton.classList.remove('bg-emerald-500');
-          fieldCopyButton.classList.add('bg-primary', 'hover:bg-blue-700');
+          fieldCopyButton.classList.remove('bg-emerald-500', 'border-emerald-500');
+          fieldCopyButton.classList.add('bg-primary', 'hover:bg-blue-700', 'border-primary');
           document.getElementById('password-copy-label').textContent = 'Copiar';
         }, 2000);
       };
