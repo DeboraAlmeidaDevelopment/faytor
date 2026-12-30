@@ -72,15 +72,15 @@
       return `${username}${domain === 'random' ? pick(emailDomains) : domain}`;
     },
 
-    // Celular: DDD do estado, 9 e mais 8 dígitos.
-    celular({ state = 'random', punctuation = true } = {}) {
+    // Celular: DDD do estado, 9 e mais 8 dígitos. Fixo: DDD, dígito inicial de 2 a 5 e mais 7 dígitos.
+    celular({ state = 'random', punctuation = true, kind = 'mobile' } = {}) {
       const ddd = pick(dddMap[state] || dddMap[pick(Object.keys(dddMap))]);
-      const number = `9${Array.from({ length: 8 }, () => Math.floor(Math.random() * 10)).join('')}`;
+      const number = kind === 'landline' ? `${pick([2, 3, 4, 5])}${randomDigits(7)}` : `9${randomDigits(8)}`;
       return this.formatCelular(`${ddd}${number}`, punctuation);
     },
 
     formatCelular(digits, punctuation) {
-      return punctuation ? digits.replace(/^(\d{2})(\d{5})(\d{4})$/, '($1) $2-$3') : digits;
+      return punctuation ? digits.replace(/^(\d{2})(\d{4,5})(\d{4})$/, '($1) $2-$3') : digits;
     },
 
     /**
@@ -201,6 +201,7 @@
   const loremUnitOptions = [['words', 'Palavras'], ['paragraphs', 'Parágrafos'], ['characters', 'Caracteres']];
   const wordCategoryOptions = [['todas', 'Todas'], ...Object.entries(wordCategories).map(([key, category]) => [key, category.label])];
   const letterCaseOptions = [['original', 'Como na lista'], ['lower', 'minúsculas'], ['title', 'Primeira Maiúscula'], ['upper', 'MAIÚSCULAS']];
+  const phoneKindOptions = [['mobile', 'Celular'], ['landline', 'Telefone fixo']];
   const isNumber = format => options => options.format === format;
   const numberOptions = [
     { key: 'format', label: 'Formato', type: 'select', options: [['integer', 'Inteiro'], ['decimal', 'Decimal'], ['money', 'Dinheiro']], default: 'integer' },
@@ -215,14 +216,14 @@
     { key: 'thousands', label: 'Separar milhares', type: 'switch', default: false }
   ];
   window.faytorGenerators.numberOptions = numberOptions;
-  window.faytorGenerators.optionLists = { firstNameOptions, surnameOptions, loremUnitOptions, wordCategoryOptions, letterCaseOptions };
+  window.faytorGenerators.optionLists = { phoneKindOptions, firstNameOptions, surnameOptions, loremUnitOptions, wordCategoryOptions, letterCaseOptions };
 
   // Tipos em ordem alfabética, como no menu de Geradores.
   window.faytorVariableTypes = {
     celular: {
       label: 'Celular',
       page: 'gerador-celular',
-      options: [punctuation, { key: 'state', label: 'Estado (DDD)', type: 'select', options: stateOptions, default: 'random' }],
+      options: [punctuation, { key: 'kind', label: 'Tipo', type: 'select', options: phoneKindOptions, default: 'mobile' }, { key: 'state', label: 'Estado (DDD)', type: 'select', options: stateOptions, default: 'random' }],
       generate: options => window.faytorGenerators.celular(options)
     },
     cnpj: documentType('cnpj', 'CNPJ', 'gerador-cnpj',

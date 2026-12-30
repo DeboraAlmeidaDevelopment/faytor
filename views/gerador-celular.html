@@ -2,12 +2,21 @@
 <section
   x-data="{
     generatedCelular: '',
+    kind: localStorage.getItem('faytor.celular.kind') === 'landline' ? 'landline' : 'mobile',
     withPunctuation: localStorage.getItem('faytor.celular.withPunctuation') !== 'false',
     state: localStorage.getItem('faytor.celular.state') || 'random',
     copied: false,
+    buildNumber() {
+      return window.faytorGenerators.celular({ state: this.state, punctuation: this.withPunctuation, kind: this.kind });
+    },
     generate() {
       this.copied = false;
-      this.generatedCelular = window.faytorGenerators.celular({ state: this.state, punctuation: this.withPunctuation });
+      this.generatedCelular = this.buildNumber();
+    },
+    saveKind(val) {
+      this.kind = val;
+      localStorage.setItem('faytor.celular.kind', val);
+      this.generate();
     },
     togglePunctuation() {
       this.withPunctuation = !this.withPunctuation;
@@ -15,7 +24,7 @@
 
       // Reformata o número atual quando possível.
       const rawDigits = this.generatedCelular.replace(/\D/g, '');
-      if (rawDigits.length === 11) {
+      if (rawDigits.length === 10 || rawDigits.length === 11) {
         this.generatedCelular = window.faytorGenerators.formatCelular(rawDigits, this.withPunctuation);
       } else {
         this.generate();
@@ -36,13 +45,16 @@
   }"
   x-init="queueMicrotask(() => generate())"
   class="w-full max-w-4xl mx-auto space-y-6"
-  aria-label="Gerador de Celular"
+  aria-label="Gerador de Número de Celular e Telefone"
 >
   <div>
     <span class="text-xs font-semibold text-primary dark:text-blue-400 uppercase tracking-widest">Contato</span>
-    <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Gerador de Celular</h1>
+    <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Gerador de Número de Celular e Telefone</h1>
     <p class="text-slate-500 dark:text-slate-400 mt-2">
-      Gere números de telefones celulares válidos de qualquer estado brasileiro com DDDs reais, com ou sem formatação, instantaneamente.
+      Gere números de celular ou telefone fixo com DDD de qualquer estado brasileiro, em formato válido, com ou sem formatação.
+    </p>
+    <p class="mt-3 text-sm text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl px-4 py-3" role="note">
+      Os números são fictícios e servem só para testes. Eles não recebem SMS, ligações nem códigos do WhatsApp para você, e podem coincidir por acaso com a linha de outra pessoa.
     </p>
   </div>
 
@@ -64,6 +76,24 @@
           </span>
         </label>
 
+        <label class="flex w-full flex-col gap-1 sm:w-48">
+          <span class="text-sm font-semibold text-slate-700 dark:text-slate-300">Tipo</span>
+          <div class="relative">
+            <select
+              :value="kind"
+              @change="saveKind($event.target.value)"
+              class="w-full appearance-none bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl pl-4 pr-10 py-2.5 text-sm text-slate-700 dark:text-slate-300 focus:ring-2 focus:ring-primary focus:outline-none"
+              aria-label="Selecionar tipo de telefone"
+            >
+              <option value="mobile">Celular</option>
+              <option value="landline">Telefone fixo</option>
+            </select>
+            <svg class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9 6 6 6-6" />
+            </svg>
+          </div>
+        </label>
+
         <label class="flex w-full flex-col gap-1 sm:w-64">
           <span class="text-sm font-semibold text-slate-700 dark:text-slate-300">Estado (DDD de Origem)</span>
           <div class="relative">
@@ -71,7 +101,7 @@
               :value="state"
               @change="saveState($event.target.value)"
               class="w-full appearance-none bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl pl-4 pr-10 py-2.5 text-sm text-slate-700 dark:text-slate-300 focus:ring-2 focus:ring-primary focus:outline-none"
-              aria-label="Selecionar estado brasileiro para o celular"
+              aria-label="Selecionar estado brasileiro para o número"
             >
               <option value="random">Aleatório (Qualquer Estado)</option>
               <option value="AC">Acre (AC)</option>
@@ -118,14 +148,14 @@
             x-model="generatedCelular"
             readonly
             class="min-w-0 flex-1 bg-transparent border-0 px-5 py-3.5 text-center font-mono text-sm min-[400px]:text-base min-[500px]:text-lg sm:text-2xl font-bold tracking-wider text-slate-800 dark:text-slate-200 focus:outline-none"
-            aria-label="Celular Gerado"
+            aria-label="Número gerado"
           >
           <button
             type="button"
             @click="copy()"
             class="w-full sm:w-28 flex-shrink-0 text-white font-semibold px-3 py-3.5 rounded-none border-t sm:border-t-0 sm:border-l text-sm transition-all flex items-center justify-center space-x-1"
             :class="copied ? 'bg-emerald-500 border-emerald-500' : 'bg-primary hover:bg-blue-700 border-primary'"
-            aria-label="Copiar celular gerado"
+            aria-label="Copiar número gerado"
           >
             <span x-text="copied ? 'Copiado!' : 'Copiar'" class="text-xs font-bold"></span>
             <svg x-show="!copied" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -142,7 +172,7 @@
             type="button"
             @click="generate()"
             class="flex-1 sm:flex-none bg-primary hover:bg-blue-700 text-white font-semibold px-6 py-3.5 rounded-xl text-sm transition-all shadow-md active:scale-95 flex items-center justify-center space-x-2"
-            aria-label="Gerar novo número de celular"
+            aria-label="Gerar novo número"
           >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -154,7 +184,7 @@
             type="button"
             @click="generate(); copy()"
             class="flex-1 sm:flex-none bg-secondary hover:bg-secondary-dark text-white font-semibold px-6 py-3.5 rounded-xl text-sm transition-all shadow-md active:scale-95 flex items-center justify-center space-x-2"
-            aria-label="Gerar novo celular e copiar para a área de transferência"
+            aria-label="Gerar novo número e copiar para a área de transferência"
           >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 8V6a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2h-2M8 8H6a2 2 0 00-2 2v8a2 2 0 002 2h8a2 2 0 002-2v-2M8 8h6a2 2 0 012 2v6" />
@@ -166,11 +196,76 @@
     </div>
   </div>
 
+  <!-- Geração em lote: reaproveita as opções do gerador individual -->
+  <section x-data="batchGenerator({ type: 'telefone', method: 'buildNumber' })" class="w-full bg-white dark:bg-darkBg-card rounded-2xl border border-slate-200 dark:border-darkBg-border p-6 shadow-sm space-y-5" aria-labelledby="celular-batch-title">
+    <div>
+      <h2 id="celular-batch-title" class="text-lg font-bold text-slate-800 dark:text-slate-100">Gerar números de telefone em lote</h2>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Crie até 1.000 números sem repetição para popular bancos de teste e testes automatizados. O lote usa o tipo, o estado e a formatação escolhidos acima.</p>
+    </div>
+
+    <div class="flex flex-col sm:flex-row gap-4">
+      <label class="flex flex-col gap-1 sm:w-40">
+        <span class="text-sm font-semibold text-slate-700 dark:text-slate-300">Quantidade</span>
+        <input type="number" min="1" max="1000" x-model.number="quantity" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-700 dark:text-slate-300 focus:ring-2 focus:ring-primary focus:outline-none" aria-label="Quantidade de números do lote">
+      </label>
+    </div>
+
+    <div class="flex flex-col sm:flex-row overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900">
+      <textarea readonly rows="8" :value="output" placeholder="Clique em Gerar para criar o lote." class="min-w-0 flex-1 resize-none bg-transparent border-0 px-5 py-3.5 font-mono text-sm text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none" aria-label="Números gerados em lote"></textarea>
+      <button
+            type="button"
+            @click="copy()"
+            class="w-full sm:w-28 flex-shrink-0 rounded-none border-t sm:border-t-0 sm:border-l text-white font-semibold px-3 py-3.5 text-sm transition-all flex items-center justify-center space-x-1"
+            :class="copied ? 'bg-emerald-500 border-emerald-500' : 'bg-primary hover:bg-blue-700 border-primary'"
+            aria-label="Copiar lote de números"
+          >
+            <span x-text="copied ? 'Copiado!' : 'Copiar'" class="text-xs font-bold"></span>
+            <svg x-show="!copied" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 8V6a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2h-2M8 8H6a2 2 0 00-2 2v8a2 2 0 002 2h8a2 2 0 002-2v-2M8 8h6a2 2 0 012 2v6" /></svg>
+            <svg x-show="copied" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+          </button>
+    </div>
+
+    <p x-show="error" x-text="error" class="text-sm font-semibold text-rose-600 dark:text-rose-400" role="alert"></p>
+
+    <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+      <div class="flex flex-wrap gap-2">
+        <button type="button" @click="generate()" class="flex-1 sm:flex-none bg-primary hover:bg-blue-700 text-white font-semibold px-6 py-3.5 rounded-xl text-sm transition-all shadow-md active:scale-95 flex items-center justify-center space-x-2" aria-label="Gerar lote de números">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+          <span>Gerar</span>
+        </button>
+        <button type="button" @click="generateAndCopy()" class="flex-1 sm:flex-none bg-secondary hover:bg-secondary-dark text-white font-semibold px-6 py-3.5 rounded-xl text-sm transition-all shadow-md active:scale-95 flex items-center justify-center space-x-2" aria-label="Gerar lote de números e copiar para a área de transferência">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 8V6a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2h-2M8 8H6a2 2 0 00-2 2v8a2 2 0 002 2h8a2 2 0 002-2v-2M8 8h6a2 2 0 012 2v6" /></svg>
+          <span>Gerar e Copiar</span>
+        </button>
+        <div class="flex w-full sm:w-auto overflow-hidden rounded-xl border border-slate-300 dark:border-slate-700">
+          <div class="relative">
+            <select x-model="exportFormat" class="h-full appearance-none bg-slate-50 dark:bg-slate-900 border-0 pl-4 pr-9 py-3.5 text-sm font-semibold text-slate-700 dark:text-slate-300 focus:ring-2 focus:ring-inset focus:ring-primary focus:outline-none" aria-label="Formato do arquivo para baixar">
+              <option value="txt">TXT</option>
+              <option value="csv">CSV</option>
+              <option value="json">JSON</option>
+            </select>
+            <svg class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9 6 6 6-6" /></svg>
+          </div>
+          <button type="button" @click="download()" :disabled="!items.length" class="flex-1 sm:flex-none border-l border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold px-6 py-3.5 text-sm transition-all flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed" aria-label="Baixar arquivo do lote de números">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+          <span>Baixar arquivo</span>
+          </button>
+        </div>
+      </div>
+      <p x-show="items.length" class="text-xs text-slate-500 dark:text-slate-400" x-text="`${items.length} números gerados.`"></p>
+    </div>
+  </section>
+
   <!-- SEO / Informative Content -->
   <article class="w-full bg-white dark:bg-darkBg-card rounded-2xl border border-slate-200 dark:border-darkBg-border p-6 lg:p-8 space-y-4">
-    <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100">Como funciona o Gerador de Celular?</h2>
+    <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100">Como funciona o gerador de número de celular?</h2>
     <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
       Nosso <strong>gerador de celular</strong> é projetado para criar números de telefones móveis aleatórios que respeitam o padrão brasileiro de numeração da Anatel. Desde 2016, todos os números de telefones celulares no Brasil possuem 9 dígitos, iniciando obrigatoriamente com o algarismo <strong>9</strong>. Nossa ferramenta combina esse nono dígito com DDDs reais, associados ao estado de origem selecionado.
+    </p>
+
+    <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100 mt-6">Como gerar um número de telefone fixo?</h2>
+    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+      Escolha <strong>Telefone fixo</strong> no campo Tipo. O número fixo tem 8 dígitos depois do DDD e começa com 2, 3, 4 ou 5, enquanto o celular tem 9 dígitos e começa com 9. Com formatação, o fixo segue o modelo (11) 3333-4444 e o celular, (11) 93333-4444. Testar os dois tipos ajuda a encontrar máscaras e validações que aceitam só um dos tamanhos.
     </p>
 
     <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100 mt-6">Como os DDDs estão associados aos estados?</h2>
@@ -178,7 +273,7 @@
       Cada estado possui um ou mais códigos DDD. Por exemplo, São Paulo usa códigos entre 11 e 19, enquanto o Rio de Janeiro usa 21, 22 e 24. A seleção de estado restringe o DDD usado no resultado; ela não confirma que a linha existe nem que pertence a alguém daquele estado.
     </p>
 
-    <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100 mt-6">Para que servem os números de celular fictícios?</h2>
+    <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100 mt-6">Para que servem os números de telefone fictícios?</h2>
     <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
       Use o número para conferir máscara, DDD e comprimento de campos em ambientes de teste. A sequência gerada pode coincidir com uma linha em uso, pois não há consulta à operadora. Não envie SMS, faça chamadas nem use esses números em cadastros reais sem autorização.
     </p>
