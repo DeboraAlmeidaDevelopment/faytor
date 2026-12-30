@@ -90,10 +90,8 @@
   </a>
 
   <!-- Overlay global: bloqueia a interface durante qualquer requisição fetch. -->
+  <template x-if="isNetworkLoading">
   <div
-    x-cloak
-    x-show="isNetworkLoading"
-    x-transition.opacity
     class="faytor-request-overlay fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 px-6 backdrop-blur-sm"
     role="status"
     aria-live="polite"
@@ -110,6 +108,7 @@
       </div>
     </div>
   </div>
+  </template>
 
   <!-- LAYOUT CONTAINER -->
   <div class="h-full overflow-hidden flex flex-col lg:flex-row">
@@ -575,14 +574,6 @@
           Validador de RG
         </a>
 
-        <!-- Dynamic Indicator of Future tools (A11y friendly) -->
-        <div class="px-4 py-3 text-xs text-slate-400 dark:text-slate-500 italic flex items-center select-none" role="status">
-          <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          Mais ferramentas em breve...
-        </div>
-
         <div class="pt-4 pb-2 border-t border-slate-200 dark:border-darkBg-border mt-4" role="presentation">
           <p class="px-4 text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider select-none">Apoio</p>
         </div>
@@ -639,55 +630,10 @@
       >
         <!-- O carregamento usa o overlay global de fetch. -->
 
-        <!-- CORS Fallback Local-run Friendly Instruction -->
-        <div
-          x-cloak
-          x-show="corsFallback && !isLoading"
-          class="max-w-3xl mx-auto bg-gradient-to-br from-slate-100 to-slate-200 dark:from-darkBg-card dark:to-slate-800 rounded-3xl p-8 border border-slate-200 dark:border-darkBg-border shadow-xl space-y-6"
-        >
-          <div class="w-14 h-14 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center mb-2" aria-hidden="true">
-            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-          </div>
-          <div>
-            <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Execução Local & Restrição de CORS Detectada</h2>
-            <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">
-              Para manter o código 100% modular, limpo e organizado em arquivos separados (`/views`), a aplicação utiliza requisições assíncronas de rede (`fetch`) para carregar dinamicamente as telas das ferramentas.
-            </p>
-            <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">
-              Por motivos de segurança, os navegadores modernos bloqueiam essa requisição quando o arquivo é aberto diretamente com cliques no arquivo local (`file://`).
-            </p>
-          </div>
-
-          <div class="border-t border-slate-200 dark:border-darkBg-border pt-6 space-y-4">
-            <h3 class="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">Como resolver rapidamente para testar:</h3>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2">
-                <span class="text-xs font-bold text-primary uppercase">Opção 1: Servidor Python (Recomendado)</span>
-                <p class="text-xs text-slate-400">Abra o terminal na pasta deste projeto e execute:</p>
-                <code class="block text-xs font-mono bg-slate-100 dark:bg-slate-950 p-2.5 rounded text-secondary-light font-semibold select-all">python -m http.server 8080</code>
-                <p class="text-xs text-slate-400">Depois acesse no navegador: <a href="http://localhost:8080" class="text-primary hover:underline font-medium">http://localhost:8080</a></p>
-              </div>
-
-              <div class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2">
-                <span class="text-xs font-bold text-secondary uppercase">Opção 2: VS Code Live Server</span>
-                <p class="text-xs text-slate-400">Se você utiliza o VS Code:</p>
-                <ul class="text-[11px] text-slate-400 list-disc list-inside space-y-1">
-                  <li>Instale a extensão <span class="font-semibold text-slate-200">Live Server</span>.</li>
-                  <li>Clique com o botão direito em <span class="font-semibold text-slate-200">index.html</span>.</li>
-                  <li>Selecione <span class="font-semibold text-slate-200">"Open with Live Server"</span>.</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-
         <!-- Render Target For Dynamic AJAX Views -->
         <!-- O servidor preenche esta área com a view da rota. Isso garante que
              o conteúdo principal exista no HTML inicial para usuários e robôs. -->
-        <div id="server-view-content" x-show="!isLoading && !corsFallback" x-html="viewContent" class="focus:outline-none"></div>
+        <div id="server-view-content" x-show="!isLoading" x-html="viewContent" class="focus:outline-none"></div>
       </main>
 
       <!-- SYSTEM FOOTER -->

@@ -177,7 +177,6 @@ document.addEventListener('alpine:init', () => {
     serverViewContent: '',
     isLoading: false,
     isNetworkLoading: false,
-    corsFallback: false, // Set to true if local file access CORS policy blocks dynamic loading
 
     // Dictionary of pre-defined view paths
     views: {
@@ -440,12 +439,10 @@ document.addEventListener('alpine:init', () => {
         this.serverViewContent = '';
         this.viewContent = '<section><h1>Página não encontrada</h1><p>Confira o endereço ou escolha uma ferramenta no menu.</p></section>';
         this.isLoading = false;
-        this.corsFallback = false;
         return;
       }
 
       this.isLoading = true;
-      this.corsFallback = false;
 
       try {
         // A navegação usa pushState e muda a URL para /rota/. Um caminho
@@ -495,17 +492,11 @@ document.addEventListener('alpine:init', () => {
           this.$nextTick(() => window.setTimeout(() => this.initAddressGenerator(), 0));
         }
       } catch (err) {
-        console.warn('Dynamic fetch blocked or failed. Checking for CORS constraint.', err);
-
-        // Handle CORS block when opened directly through file:// protocol
-        if (window.location.protocol === 'file:') {
-          this.corsFallback = true;
-        } else {
-          this.viewContent = `<div class="p-6 bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 rounded-2xl">
+        console.warn('Falha ao carregar a tela.', err);
+        this.viewContent = `<div class="p-6 bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 rounded-2xl">
             <h2 class="text-lg font-bold">Erro de Carregamento</h2>
-            <p class="text-sm mt-1">Não foi possível carregar o conteúdo da visualização modular "${tabName}". Verifique o console para mais detalhes.</p>
+            <p class="text-sm mt-1">Não foi possível carregar esta página. Atualize a página ou tente novamente em instantes.</p>
           </div>`;
-        }
       } finally {
         this.isLoading = false;
         if (this.cookieConsent === 'accepted') this.loadAdvertising();

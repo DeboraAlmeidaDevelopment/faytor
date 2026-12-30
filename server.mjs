@@ -96,8 +96,8 @@ export const renderPage = async (route) => {
     .replace(/(<meta property="twitter:description" content=")[^"]*(">)/, `$1${description}$2`);
   const image = `${siteOrigin}/img/social-card.png`;
   const withServerView = html.replace(
-    '<div id="server-view-content" x-show="!isLoading && !corsFallback" x-html="viewContent" class="focus:outline-none"></div>',
-    `<div id="server-view-content" x-show="!isLoading && !corsFallback" x-html="viewContent" class="focus:outline-none">${view}</div>`
+    '<div id="server-view-content" x-show="!isLoading" x-html="viewContent" class="focus:outline-none"></div>',
+    `<div id="server-view-content" x-show="!isLoading" x-html="viewContent" class="focus:outline-none">${view}</div>`
   );
   const withSocialImage = withServerView
     .replace(/(<meta property="og:image" content=")[^"]*(">)/, `$1${image}$2`)
