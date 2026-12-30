@@ -574,6 +574,58 @@
           Validador de RG
         </a>
 
+        <div class="pt-4 pb-2" role="presentation">
+          <p class="px-4 text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider select-none">Guias</p>
+        </div>
+
+        <!-- Tab: Base64 na prática -->
+        <a href="/guia-base64/"
+          @click.prevent="selectTab('guia-base64')"
+          class="flex items-center w-full px-4 py-3 rounded-xl text-sm font-medium transition-all"
+          :class="currentTab === 'guia-base64'
+            ? 'bg-primary/10 text-primary dark:text-blue-400 border-l-4 border-primary'
+            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60'"
+          aria-controls="main-content-area"
+          id="tab-guia-base64"
+        >
+          <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          Base64 na prática
+        </a>
+
+        <!-- Tab: Dados de teste e LGPD -->
+        <a href="/guia-dados-de-teste-lgpd/"
+          @click.prevent="selectTab('guia-dados-de-teste-lgpd')"
+          class="flex items-center w-full px-4 py-3 rounded-xl text-sm font-medium transition-all"
+          :class="currentTab === 'guia-dados-de-teste-lgpd'
+            ? 'bg-primary/10 text-primary dark:text-blue-400 border-l-4 border-primary'
+            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60'"
+          aria-controls="main-content-area"
+          id="tab-guia-dados-de-teste-lgpd"
+        >
+          <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          Dados de teste e LGPD
+        </a>
+
+        <!-- Tab: Validar CPF no código -->
+        <a href="/guia-validar-cpf-no-codigo/"
+          @click.prevent="selectTab('guia-validar-cpf-no-codigo')"
+          class="flex items-center w-full px-4 py-3 rounded-xl text-sm font-medium transition-all"
+          :class="currentTab === 'guia-validar-cpf-no-codigo'
+            ? 'bg-primary/10 text-primary dark:text-blue-400 border-l-4 border-primary'
+            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60'"
+          aria-controls="main-content-area"
+          id="tab-guia-validar-cpf-no-codigo"
+        >
+          <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          Validar CPF no código
+        </a>
+
         <div class="pt-4 pb-2 border-t border-slate-200 dark:border-darkBg-border mt-4" role="presentation">
           <p class="px-4 text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider select-none">Apoio</p>
         </div>

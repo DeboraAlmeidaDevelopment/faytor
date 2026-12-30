@@ -207,7 +207,10 @@ document.addEventListener('alpine:init', () => {
       'politica-de-privacidade': 'views/politica-de-privacidade.html',
       'termos-de-uso': 'views/termos-de-uso.html',
       'contato': 'views/contato.html',
-      'sobre-nos': 'views/sobre-nos.html'
+      'sobre-nos': 'views/sobre-nos.html',
+      'guia-base64': 'views/guia-base64.html',
+      'guia-dados-de-teste-lgpd': 'views/guia-dados-de-teste-lgpd.html',
+      'guia-validar-cpf-no-codigo': 'views/guia-validar-cpf-no-codigo.html'
     },
 
     // Descriptive, SEO-friendly page titles
@@ -239,7 +242,10 @@ document.addEventListener('alpine:init', () => {
       'politica-de-privacidade': 'Política de Privacidade | Faytor',
       'termos-de-uso': 'Termos de Uso | Faytor',
       'contato': 'Contato - Fale Conosco | Faytor',
-      'sobre-nos': 'Sobre Nós - Conheça o Faytor | Faytor'
+      'sobre-nos': 'Sobre Nós - Conheça o Faytor | Faytor',
+      'guia-base64': 'Base64 na prática: como funciona e Base64url | Faytor',
+      'guia-dados-de-teste-lgpd': 'Dados de teste e LGPD: alternativas à cópia de produção | Faytor',
+      'guia-validar-cpf-no-codigo': 'Como validar CPF no código: erros comuns | Faytor'
     },
 
     descriptions: {
@@ -270,7 +276,10 @@ document.addEventListener('alpine:init', () => {
       'politica-de-privacidade': 'Leia a política de privacidade do Faytor.',
       'termos-de-uso': 'Leia os termos de uso do Faytor.',
       contato: 'Entre em contato com a equipe do Faytor.',
-      'sobre-nos': 'Conheça quem mantém o Faytor, como as ferramentas são feitas e como o conteúdo é conferido.'
+      'sobre-nos': 'Conheça quem mantém o Faytor, como as ferramentas são feitas e como o conteúdo é conferido.',
+      'guia-base64': 'Entenda como o Base64 transforma bytes em caracteres, para que serve o sinal de igual, o que muda no Base64url e por que acentos dão erro no btoa().',
+      'guia-dados-de-teste-lgpd': 'Compare dados sintéticos, anonimização e pseudonimização e veja um roteiro para montar massa de dados de teste sem usar dados de clientes.',
+      'guia-validar-cpf-no-codigo': 'Implementação de validação de CPF em JavaScript, com os erros mais comuns (máscara, dígitos repetidos, zero à esquerda) e casos de teste.'
     },
 
     init() {

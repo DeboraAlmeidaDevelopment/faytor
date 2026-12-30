@@ -1,0 +1,60 @@
+<!-- ==================== SUB-VIEW: GUIA - VALIDAR CPF NO CÓDIGO ==================== -->
+<section class="w-full max-w-4xl mx-auto space-y-6" aria-label="Guia: como validar CPF no código">
+  <div>
+    <span class="text-xs font-semibold text-primary dark:text-blue-400 uppercase tracking-widest">Guia</span>
+    <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Como validar CPF no código sem cair nos erros mais comuns</h1>
+    <p class="text-slate-500 dark:text-slate-400 mt-2">
+      Uma função de validação de CPF tem poucas linhas, mas é fácil errar na limpeza da entrada, nos números repetidos e no tipo da coluna. Este guia mostra uma implementação em JavaScript e os casos que valem um teste automatizado.
+    </p>
+  </div>
+
+  <article class="w-full bg-white dark:bg-darkBg-card rounded-2xl border border-slate-200 dark:border-darkBg-border p-6 lg:p-8 space-y-4">
+    <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100">O que a validação confere, e o que ela não confere</h2>
+    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">A validação de CPF confere só a matemática: se os dois últimos dígitos batem com o cálculo feito sobre os nove primeiros. Ela não diz se o número pertence a alguém, se está regular na Receita Federal ou se é do titular que preencheu o formulário. Para isso é preciso uma consulta a um serviço oficial ou autorizado. A conta passo a passo dos dígitos verificadores está na página do <a href="/gerador-cpf/" @click.prevent="selectTab('gerador-cpf')" class="font-semibold text-primary dark:text-blue-400 hover:underline">Gerador de CPF</a>; aqui o foco é a implementação.</p>
+
+    <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100 mt-6">Uma implementação em JavaScript</h2>
+    <pre class="overflow-x-auto rounded-xl bg-slate-100 dark:bg-slate-900 p-4 font-mono text-xs text-slate-800 dark:text-slate-200"><code>function validarCpf(valor) {
+  const cpf = String(valor).replace(/\D/g, '');
+  if (cpf.length !== 11) return false;
+  if (/^(\d)\1{10}$/.test(cpf)) return false;
+  const digito = (base) =&gt; {
+    const pesoInicial = base.length + 1;
+    const soma = [...base].reduce((total, n, i) =&gt; total + Number(n) * (pesoInicial - i), 0);
+    const resto = soma % 11;
+    return resto &lt; 2 ? 0 : 11 - resto;
+  };
+  const d1 = digito(cpf.slice(0, 9));
+  const d2 = digito(cpf.slice(0, 9) + d1);
+  return cpf.endsWith(`${d1}${d2}`);
+}</code></pre>
+    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">A mesma função calcula os dois dígitos: com 9 algarismos os pesos começam em 10, e com 10 algarismos (a base mais o primeiro verificador) começam em 11. Isso evita duas funções quase iguais, que é onde costumam aparecer erros de peso.</p>
+
+    <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100 mt-6">Erro 1: validar o texto com a máscara</h2>
+    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Usuários digitam <code class="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-xs text-slate-800 dark:text-slate-200">111.444.777-35</code>, <code class="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-xs text-slate-800 dark:text-slate-200">111 444 777 35</code> ou colam o número com espaço no fim. Por isso a primeira linha remove tudo que não é dígito antes de contar os caracteres. Faça a mesma limpeza antes de gravar no banco, para que o mesmo CPF não apareça em dois formatos diferentes e escape de uma regra de unicidade.</p>
+
+    <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100 mt-6">Erro 2: aceitar números com todos os dígitos iguais</h2>
+    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">O número <code class="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-xs text-slate-800 dark:text-slate-200">111.111.111-11</code> passa no cálculo dos dígitos verificadores, e o mesmo vale para as outras sequências de um algarismo só. Como esses números não são usados como CPF real, a função os rejeita antes da conta. Sem essa linha, um teste de formulário pode passar com <code class="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-xs text-slate-800 dark:text-slate-200">000.000.000-00</code>.</p>
+
+    <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100 mt-6">Erro 3: guardar o CPF como número</h2>
+    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">CPFs podem começar com zero. Se o valor <code class="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-xs text-slate-800 dark:text-slate-200">012.345.678-90</code> for guardado numa coluna numérica, ele vira <code class="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-xs text-slate-800 dark:text-slate-200">12345678990</code>, com um dígito a menos, e a validação passa a falhar. Na função acima, <code class="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-xs text-slate-800 dark:text-slate-200">validarCpf('012.345.678-90')</code> retorna <code class="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-xs text-slate-800 dark:text-slate-200">true</code>, mas <code class="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-xs text-slate-800 dark:text-slate-200">validarCpf(12345678990)</code> retorna <code class="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-xs text-slate-800 dark:text-slate-200">false</code>. Guarde o CPF como texto de 11 caracteres e trate-o como identificador, nunca como quantidade.</p>
+
+    <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100 mt-6">Erro 4: validar só no navegador</h2>
+    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">A validação no navegador melhora a experiência, porque avisa o erro antes do envio. Mas qualquer requisição pode ser montada sem passar pelo formulário, então a mesma regra precisa rodar no servidor antes de gravar. Uma forma simples de manter as duas iguais é usar a mesma tabela de casos de teste nos dois lados.</p>
+
+    <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100 mt-6">Casos de teste que valem a pena</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full border-collapse text-left text-sm text-slate-600 dark:text-slate-300">
+        <thead><tr><th scope="col" class="border-b border-slate-200 dark:border-slate-700 py-2 pr-4 font-semibold text-slate-800 dark:text-slate-100">Entrada</th><th scope="col" class="border-b border-slate-200 dark:border-slate-700 py-2 pr-4 font-semibold text-slate-800 dark:text-slate-100">Esperado</th><th scope="col" class="border-b border-slate-200 dark:border-slate-700 py-2 pr-4 font-semibold text-slate-800 dark:text-slate-100">O que o caso cobre</th></tr></thead>
+        <tbody>
+          <tr><td class="border-b border-slate-100 dark:border-slate-800 py-2 pr-4"><code class="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-xs text-slate-800 dark:text-slate-200">111.444.777-35</code></td><td class="border-b border-slate-100 dark:border-slate-800 py-2 pr-4">válido</td><td class="border-b border-slate-100 dark:border-slate-800 py-2 pr-4">entrada com máscara</td></tr>
+          <tr><td class="border-b border-slate-100 dark:border-slate-800 py-2 pr-4"><code class="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-xs text-slate-800 dark:text-slate-200">11144477735</code></td><td class="border-b border-slate-100 dark:border-slate-800 py-2 pr-4">válido</td><td class="border-b border-slate-100 dark:border-slate-800 py-2 pr-4">só dígitos</td></tr>
+          <tr><td class="border-b border-slate-100 dark:border-slate-800 py-2 pr-4"><code class="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-xs text-slate-800 dark:text-slate-200">111.444.777-36</code></td><td class="border-b border-slate-100 dark:border-slate-800 py-2 pr-4">inválido</td><td class="border-b border-slate-100 dark:border-slate-800 py-2 pr-4">segundo dígito errado</td></tr>
+          <tr><td class="border-b border-slate-100 dark:border-slate-800 py-2 pr-4"><code class="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-xs text-slate-800 dark:text-slate-200">111.111.111-11</code></td><td class="border-b border-slate-100 dark:border-slate-800 py-2 pr-4">inválido</td><td class="border-b border-slate-100 dark:border-slate-800 py-2 pr-4">dígitos repetidos</td></tr>
+          <tr><td class="border-b border-slate-100 dark:border-slate-800 py-2 pr-4"><code class="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-xs text-slate-800 dark:text-slate-200">1114447773</code></td><td class="border-b border-slate-100 dark:border-slate-800 py-2 pr-4">inválido</td><td class="border-b border-slate-100 dark:border-slate-800 py-2 pr-4">tamanho errado</td></tr>
+          <tr><td class="border-b border-slate-100 dark:border-slate-800 py-2 pr-4"><code class="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-xs text-slate-800 dark:text-slate-200">012.345.678-90</code></td><td class="border-b border-slate-100 dark:border-slate-800 py-2 pr-4">válido</td><td class="border-b border-slate-100 dark:border-slate-800 py-2 pr-4">zero à esquerda</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Para casos válidos em quantidade, como um teste de carga ou uma tabela de exemplo, o <a href="/gerador-cpf/" @click.prevent="selectTab('gerador-cpf')" class="font-semibold text-primary dark:text-blue-400 hover:underline">Gerador de CPF</a> cria lotes sem repetição. Para conferir um número isolado e ver a conta etapa por etapa, use o <a href="/validador-cpf/" @click.prevent="selectTab('validador-cpf')" class="font-semibold text-primary dark:text-blue-400 hover:underline">Validador de CPF</a>.</p>
+  </article>
+</section>

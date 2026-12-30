@@ -1,0 +1,41 @@
+<!-- ==================== SUB-VIEW: GUIA - DADOS DE TESTE E LGPD ==================== -->
+<section class="w-full max-w-4xl mx-auto space-y-6" aria-label="Guia: dados de teste e LGPD">
+  <div>
+    <span class="text-xs font-semibold text-primary dark:text-blue-400 uppercase tracking-widest">Guia</span>
+    <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Dados de teste e LGPD: como popular ambientes sem usar dados de clientes</h1>
+    <p class="text-slate-500 dark:text-slate-400 mt-2">
+      Copiar o banco de produção para desenvolvimento é rápido, mas leva dados pessoais para lugares com menos controle. Este guia compara as alternativas e mostra um roteiro prático para montar massa de dados de teste.
+    </p>
+  </div>
+
+  <article class="w-full bg-white dark:bg-darkBg-card rounded-2xl border border-slate-200 dark:border-darkBg-border p-6 lg:p-8 space-y-4">
+    <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100">Por que a cópia de produção é um problema</h2>
+    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">A Lei Geral de Proteção de Dados (Lei nº 13.709/2018) trata como dado pessoal qualquer informação relacionada a uma pessoa identificada ou identificável (art. 5º, I). Nome, CPF, e-mail, telefone e endereço de clientes continuam sendo dados pessoais quando estão num banco de homologação, num arquivo de backup no notebook de alguém ou num log de testes.</p>
+    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">A lei pede que o uso de dados respeite a finalidade para a qual foram coletados e se limite ao mínimo necessário (art. 6º, I e III), e que existam medidas de segurança para protegê-los (art. 46). Ambientes de teste costumam ter mais pessoas com acesso, menos monitoramento e integrações de terceiros, o que torna difícil cumprir esses pontos com dados reais.</p>
+    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Dados de saúde, como o número do Cartão Nacional de Saúde ligado a um atendimento, são dados pessoais sensíveis (art. 5º, II) e pedem ainda mais cuidado.</p>
+
+    <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100 mt-6">As três alternativas mais usadas</h2>
+    <ul class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed list-disc pl-5 space-y-2">
+      <li><strong>Dados sintéticos:</strong> registros criados do zero, sem relação com pessoas reais. Um CPF gerado, um nome sorteado e um e-mail fictício formam um cliente de teste. É a opção mais simples para desenvolvimento e testes automatizados.</li>
+      <li><strong>Anonimização:</strong> transformar dados reais de forma que a pessoa não possa mais ser identificada por meios razoáveis. A LGPD não considera dado anonimizado como dado pessoal, salvo quando a anonimização puder ser revertida com esforços razoáveis (art. 12). Na prática, é difícil garantir isso: combinações de data de nascimento, CEP e gênero podem identificar alguém mesmo sem nome.</li>
+      <li><strong>Pseudonimização:</strong> trocar identificadores por códigos, mantendo uma tabela de correspondência guardada à parte. Ajuda a reduzir a exposição, mas quem tem a tabela consegue voltar ao dado original, então o resultado continua sendo dado pessoal.</li>
+    </ul>
+
+    <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100 mt-6">Quando cada uma faz sentido</h2>
+    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Para desenvolvimento de telas, testes unitários, testes de API e demonstrações, dados sintéticos costumam bastar. Para reproduzir um problema que só aparece com o volume ou a distribuição reais de produção, pode ser preciso partir de dados reais. Nesse caso, a decisão envolve o encarregado de dados da empresa e deve vir acompanhada de controle de acesso, prazo para apagar a cópia e registro de quem a usou.</p>
+
+    <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100 mt-6">Roteiro para montar uma massa de dados sintética</h2>
+    <ul class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed list-disc pl-5 space-y-2">
+      <li><strong>Liste os campos com regra de validação:</strong> CPF, CNPJ, CEP, telefone e e-mail costumam ter validação no sistema. Dados sintéticos precisam passar nessas regras, senão o teste para no formulário.</li>
+      <li><strong>Gere identificadores válidos:</strong> o <a href="/gerador-cpf/" @click.prevent="selectTab('gerador-cpf')" class="font-semibold text-primary dark:text-blue-400 hover:underline">Gerador de CPF</a> e o <a href="/gerador-cnpj/" @click.prevent="selectTab('gerador-cnpj')" class="font-semibold text-primary dark:text-blue-400 hover:underline">Gerador de CNPJ</a> criam números que passam no cálculo do dígito verificador, em lote e sem repetição.</li>
+      <li><strong>Monte o registro completo de uma vez:</strong> o <a href="/gerador-json/" @click.prevent="selectTab('gerador-json')" class="font-semibold text-primary dark:text-blue-400 hover:underline">Gerador de JSON</a> junta CPF, nome, e-mail, celular e outros campos num modelo, e gera centenas de registros no formato que a sua API espera.</li>
+      <li><strong>Inclua casos-limite:</strong> nomes com acento e apóstrofo, CPF com zero à esquerda, endereço sem complemento. São esses casos que costumam quebrar uma importação.</li>
+      <li><strong>Versione a massa junto com o código:</strong> um arquivo de fixtures no repositório deixa os testes reproduzíveis e evita que alguém recorra a uma cópia de produção por falta de dados.</li>
+    </ul>
+
+    <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100 mt-6">Um cuidado com números gerados</h2>
+    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Um CPF gerado é válido só pelo cálculo e não foi consultado em nenhum cadastro, então pode coincidir por acaso com o documento de uma pessoa real. Por isso, use esses números apenas em ambientes de teste: não envie mensagens, cobranças ou consultas externas com eles, e não os use em cadastros reais.</p>
+
+    <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Este guia resume pontos da LGPD para quem desenvolve sistemas e não substitui orientação jurídica. Para decisões sobre dados reais da sua empresa, consulte o encarregado de dados ou a assessoria jurídica.</p>
+  </article>
+</section>

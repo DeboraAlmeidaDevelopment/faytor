@@ -46,7 +46,10 @@ const pageMetadata = {
   'politica-de-privacidade': ['Política de Privacidade | Faytor', 'Leia a política de privacidade do Faytor.'],
   'termos-de-uso': ['Termos de Uso | Faytor', 'Leia os termos de uso do Faytor.'],
   contato: ['Contato - Fale Conosco | Faytor', 'Entre em contato com a equipe do Faytor.'],
-  'sobre-nos': ['Sobre Nós - Conheça o Faytor | Faytor', 'Conheça quem mantém o Faytor, como as ferramentas são feitas e como o conteúdo é conferido.']
+  'sobre-nos': ['Sobre Nós - Conheça o Faytor | Faytor', 'Conheça quem mantém o Faytor, como as ferramentas são feitas e como o conteúdo é conferido.'],
+  'guia-base64': ['Base64 na prática: como funciona e Base64url | Faytor', 'Entenda como o Base64 transforma bytes em caracteres, para que serve o sinal de igual, o que muda no Base64url e por que acentos dão erro no btoa().'],
+  'guia-dados-de-teste-lgpd': ['Dados de teste e LGPD: alternativas à cópia de produção | Faytor', 'Compare dados sintéticos, anonimização e pseudonimização e veja um roteiro para montar massa de dados de teste sem usar dados de clientes.'],
+  'guia-validar-cpf-no-codigo': ['Como validar CPF no código: erros comuns | Faytor', 'Implementação de validação de CPF em JavaScript, com os erros mais comuns (máscara, dígitos repetidos, zero à esquerda) e casos de teste.']
 };
 const mimeTypes = {
   '.css': 'text/css; charset=utf-8',
